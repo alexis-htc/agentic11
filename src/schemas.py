@@ -1,4 +1,3 @@
-from langchain_core.messages import BaseMessage
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any, Literal
 from datetime import datetime
@@ -19,7 +18,6 @@ class AnswerResponse(BaseModel):
     sources: List[str] = Field(default_factory=list, description="Source document IDs used")
     confidence: float = Field(default=0.0, ge=0.0, le=1.0, description="Confidence score between 0 and 1")
     timestamp: datetime = Field(default_factory=datetime.now)
-
 
 
 class SummarizationResponse(BaseModel):
