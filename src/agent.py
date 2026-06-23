@@ -5,10 +5,9 @@ from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel
 from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
-from langgraph.prebuilt import create_react_agent, tools_condition, ToolNode
+from langgraph.prebuilt import create_react_agent
 from langgraph.checkpoint.memory import InMemorySaver
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage, ToolMessage
-import re
+from langchain_core.messages import BaseMessage, ToolMessage
 import operator
 from schemas import (
     UserIntent, SessionState,
@@ -44,20 +43,25 @@ class AgentState(TypedDict):
     actions_taken: Annotated[List[str], operator.add]
 
 
-def invoke_react_agent(response_schema: type[BaseModel], messages: List[BaseMessage], llm, tools) -> (
-Dict[str, Any], List[str]):
-    llm_with_tools = llm.bind_tools(
-        tools
-    )
+def invoke_react_agent(
+    response_schema: type[BaseModel],
+    messages: List[BaseMessage],
+    llm,
+    tools,
+) -> tuple[Dict[str, Any], List[str]]:
+    """Invoke a ReAct agent and return (result, tools_used_this_turn)."""
+    llm_with_tools = llm.bind_tools(tools)
 
     agent = create_react_agent(
-        model=llm_with_tools,  # Use the bound model
+        model=llm_with_tools,
         tools=tools,
         response_format=response_schema,
     )
 
+    input_count = len(messages)
     result = agent.invoke({"messages": messages})
-    tools_used = [t.name for t in result.get("messages", []) if isinstance(t, ToolMessage)]
+    new_messages = result.get("messages", [])[input_count:]
+    tools_used = [m.name for m in new_messages if isinstance(m, ToolMessage)]
 
     return result, tools_used
 

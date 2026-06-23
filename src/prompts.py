@@ -11,10 +11,39 @@ def get_intent_classification_prompt() -> PromptTemplate:
         template="""You are an intent classifier for a document processing assistant.
 
 Given the user input and conversation history, classify the user's intent into one of these categories:
+
 - qa: Questions about documents or records that do not require calculations.
+  Examples:
+    - "What services are listed in invoice INV-001?"
+    - "Who is the client on contract CON-001?"
+    - "What is the status of claim CLM-001?"
+    - "What are the payment terms for invoice INV-002?"
+
 - summarization: Requests to summarize or extract key points from documents that do not require calculations.
-- calculation: Mathematical operations or numerical computations. Or questions about documents that may require calculations
-- unknown: Cannot determine the intent clearly
+  Examples:
+    - "Summarize the service agreement CON-001"
+    - "Give me the key points from invoice INV-003"
+    - "What are the main details of the insurance claim?"
+    - "Provide an overview of all contracts"
+
+- calculation: Mathematical operations or numerical computations, or questions about documents that require calculations.
+  Examples:
+    - "Calculate the total of invoices INV-002 and INV-003"
+    - "What is the sum of all invoice amounts?"
+    - "How much more is INV-003 compared to INV-002?"
+    - "What is 15%% of the contract value for CON-001?"
+
+- unknown: Cannot determine the intent clearly.
+  Examples:
+    - "Hello"
+    - "asdfghjkl"
+    - "What is the meaning of life?"
+
+Confidence scoring guidelines:
+- 0.9-1.0: Intent is very clear and unambiguous
+- 0.7-0.89: Intent is likely but could be interpreted differently
+- 0.5-0.69: Intent is uncertain, multiple categories could apply
+- Below 0.5: Intent is very unclear, classify as "unknown"
 
 User Input: {user_input}
 

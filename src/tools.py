@@ -3,12 +3,13 @@ Tool definitions for the agent using @tool decorator
 Think of these as the agent's Swiss Army knife 🔧 - each tool has a specific purpose!
 """
 
-from typing import Dict, Any, List, Optional, Literal
-from langchain.tools import tool
-from pydantic import BaseModel, Field
-import re
 import json
+import os
+import re
 from datetime import datetime
+from typing import Dict, Any, List, Optional, Literal
+
+from langchain.tools import tool
 
 
 class ToolLogger:
@@ -19,8 +20,6 @@ class ToolLogger:
         self.logs_dir = logs_dir
         self.session_id = session_id
 
-        # Make sure logs directory exists
-        import os
         os.makedirs(logs_dir, exist_ok=True)
 
         # Create session-specific log file if session_id provided
